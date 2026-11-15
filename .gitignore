@@ -1,1 +1,18 @@
-backend/.env
+# Secrets
+.env
+.env.local
+.env.docker
+
+# Python
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+
+# Node / Vite
+node_modules/
+dist/
+.vite/
+
+# Ban clone thua
+coursehub-demo/
