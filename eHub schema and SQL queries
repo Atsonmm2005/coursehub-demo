@@ -1,0 +1,325 @@
+[1mdiff --git a/database/01_schema.sql b/database/01_schema.sql[m
+[1mnew file mode 100644[m
+[1mindex 0000000..c3ca2fa[m
+[1m--- /dev/null[m
+[1m+++ b/database/01_schema.sql[m
+[36m@@ -0,0 +1,60 @@[m
+[32m+[m[32m--SQL | 01_schema.sql - phan 1/6[m
+[32m+[m
+[32m+[m[32mCREATE TABLE students ([m
+[32m+[m[32mid VARCHAR(8) NOT NULL PRIMARY KEY,[m
+[32m+[m[32mname VARCHAR(100) NOT NULL,[m
+[32m+[m[32mmajor VARCHAR(20) NOT NULL,[m
+[32m+[m[32memail VARCHAR(120) NOT NULL,[m
+[32m+[m[32mCONSTRAINT uq_students_email UNIQUE (email),[m
+[32m+[m[32mCONSTRAINT ck_students_id CHECK (length(id) = 8),[m
+[32m+[m[32mCONSTRAINT ck_students_name CHECK (trim(name) <> '')[m
+[32m+[m[32m);[m
+[32m+[m
+[32m+[m[32m--SQL | 01_schema.sql - phan 2/6[m
+[32m+[m[32mCREATE TABLE courses ([m
+[32m+[m[32mcode VARCHAR(10) NOT NULL PRIMARY KEY,[m
+[32m+[m[32mname VARCHAR(120) NOT NULL,[m
+[32m+[m[32mcredits INTEGER NOT NULL,[m
+[32m+[m[32mCONSTRAINT ck_courses_credits[m
+[32m+[m[32mCHECK (credits BETWEEN 1 AND 6)[m
+[32m+[m[32m);[m
+[32m+[m
+[32m+[m[32m--SQL | 01_schema.sql - phan 3/6[m
+[32m+[m[32mCREATE TABLE semesters ([m
+[32m+[m[32mcode VARCHAR(10) NOT NULL PRIMARY KEY,[m
+[32m+[m[32mname VARCHAR(80) NOT NULL,[m
+[32m+[m[32mstart_date DATE NOT NULL,[m
+[32m+[m[32mend_date DATE NOT NULL,[m
+[32m+[m[32mCONSTRAINT ck_semesters_dates[m
+[32m+[m[32mCHECK (end_date >= start_date)[m
+[32m+[m[32m);[m
+[32m+[m
+[32m+[m[32m--SQL | 01_schema.sql - phan 4/6[m
+[32m+[m[32mCREATE TABLE lecturers ([m
+[32m+[m[32mid VARCHAR(10) NOT NULL PRIMARY KEY,[m
+[32m+[m[32mname VARCHAR(100) NOT NULL[m
+[32m+[m[32m);[m
+[32m+[m
+[32m+[m[32m--SQL | 01_schema.sql - phan 5/6[m
+[32m+[m[32mCREATE TABLE class_sections ([m
+[32m+[m[32mid VARCHAR(20) NOT NULL PRIMARY KEY,[m
+[32m+[m[32mcourse_code VARCHAR(10) NOT NULL[m
+[32m+[m[32mREFERENCES courses(code),[m
+[32m+[m[32msemester_code VARCHAR(10) NOT NULL[m
+[32m+[m[32mREFERENCES semesters(code),[m
+[32m+[m[32mlecturer_id VARCHAR(10) NOT NULL[m
+[32m+[m[32mREFERENCES lecturers(id),[m
+[32m+[m[32mcapacity INTEGER NOT NULL,[m
+[32m+[m[32mCONSTRAINT ck_sections_capacity CHECK (capacity > 0)[m
+[32m+[m[32m);[m
+[32m+[m
+[32m+[m[32m--SQL | 01_schema.sql - phan 6/6[m
+[32m+[m[32mCREATE TABLE enrollments ([m
+[32m+[m[32mstudent_id VARCHAR(8) NOT NULL[m
+[32m+[m[32mREFERENCES students(id),[m
+[32m+[m[32mclass_section_id VARCHAR(20) NOT NULL[m
+[32m+[m[32mREFERENCES class_sections(id),[m
+[32m+[m[32mregistered_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,[m
+[32m+[m[32mCONSTRAINT pk_enrollments[m
+[32m+[m[32mPRIMARY KEY (student_id, class_section_id)[m
+[32m+[m[32m);[m
+\ No newline at end of file[m
+[1mdiff --git a/database/02_seed.sql b/database/02_seed.sql[m
+[1mnew file mode 100644[m
+[1mindex 0000000..ca94ec9[m
+[1m--- /dev/null[m
+[1m+++ b/database/02_seed.sql[m
+[36m@@ -0,0 +1,39 @@[m
+[32m+[m[32m--SQL | 02_seed.sql - phan 1/6[m
+[32m+[m[32mINSERT INTO students (id, name, major, email) VALUES[m
+[32m+[m[32m('22000001', 'Nguyen Minh Anh', 'KHDL', 'anh@example.com'),[m
+[32m+[m[32m('22000002', 'Tran Duc Long', 'KHDL', 'long@example.com'),[m
+[32m+[m[32m('22000003', 'Pham Thu Ha', 'KHDL', 'ha@example.com'),[m
+[32m+[m[32m('22000004', 'Le Hoang Nam', 'KHDL', 'nam@example.com');[m
+[32m+[m
+[32m+[m[32m--SQL | 02_seed.sql - phan 2/6[m
+[32m+[m[32mINSERT INTO courses (code, name, credits) VALUES[m
+[32m+[m[32m('INT2204', 'Co so du lieu Web va he thong thong tin', 3),[m
+[32m+[m[32m('INT2205', 'Khai pha du lieu', 3),[m
+[32m+[m[32m('INT2206', 'Lap trinh Python', 2);[m
+[32m+[m
+[32m+[m[32m--SQL | 02_seed.sql - phan 3/6[m
+[32m+[m[32mINSERT INTO semesters[m
+[32m+[m[32m(code, name, start_date, end_date) VALUES[m
+[32m+[m[32m('2026-1', 'Hoc ky I - 2026', '2026-09-01', '2027-01-31');[m
+[32m+[m
+[32m+[m[32m--SQL | 02_seed.sql - phan 4/6[m
+[32m+[m[32mINSERT INTO lecturers (id, name) VALUES[m
+[32m+[m[32m('GV01', 'Nguyen Thu Lan'),[m
+[32m+[m[32m('GV02', 'Le Minh Son');[m
+[32m+[m
+[32m+[m[32m--SQL | 02_seed.sql - phan 5/6[m
+[32m+[m[32mINSERT INTO class_sections[m
+[32m+[m[32m(id, course_code, semester_code, lecturer_id, capacity)[m
+[32m+[m[32mVALUES[m
+[32m+[m[32m('WEB-01', 'INT2204', '2026-1', 'GV01', 3),[m
+[32m+[m[32m('WEB-02', 'INT2204', '2026-1', 'GV01', 2),[m
+[32m+[m[32m('DM-01', 'INT2205', '2026-1', 'GV02', 2),[m
+[32m+[m[32m('PY-01', 'INT2206', '2026-1', 'GV02', 2);[m
+[32m+[m
+[32m+[m[32m--SQL | 02_seed.sql - phan 6/6[m
+[32m+[m[32mINSERT INTO enrollments (student_id, class_section_id) VALUES[m
+[32m+[m[32m('22000001', 'WEB-01'),[m
+[32m+[m[32m('22000002', 'WEB-01'),[m
+[32m+[m[32m('22000001', 'DM-01'),[m
+[32m+[m[32m('22000003', 'DM-01'),[m
+[32m+[m[32m('22000003', 'PY-01');[m
+\ No newline at end of file[m
+[1mdiff --git a/database/03_queries.sql b/database/03_queries.sql[m
+[1mnew file mode 100644[m
+[1mindex 0000000..16d25cf[m
+[1m--- /dev/null[m
+[1m+++ b/database/03_queries.sql[m
+[36m@@ -0,0 +1,81 @@[m
+[32m+[m[32m--SQL | 03_queries.sql - Q1[m
+[32m+[m[32mSELECT 'students' AS table_name, COUNT(*) AS row_count[m
+[32m+[m[32mFROM students[m
+[32m+[m[32mUNION ALL SELECT 'courses', COUNT(*) FROM courses[m
+[32m+[m[32mUNION ALL SELECT 'semesters', COUNT(*) FROM semesters[m
+[32m+[m[32mUNION ALL SELECT 'lecturers', COUNT(*) FROM lecturers[m
+[32m+[m[32mUNION ALL SELECT 'class_sections', COUNT(*) FROM class_sections[m
+[32m+[m[32mUNION ALL SELECT 'enrollments', COUNT(*) FROM enrollments;[m
+[32m+[m
+[32m+[m[32m--SQL | 03_queries.sql - Q2[m
+[32m+[m[32mSELECT code, name[m
+[32m+[m[32mFROM courses[m
+[32m+[m[32mWHERE LOWER(code) LIKE '%web%'[m
+[32m+[m[32mOR LOWER(name) LIKE '%web%'[m
+[32m+[m[32mORDER BY code;[m
+[32m+[m
+[32m+[m[32m--SQL | 03_queries.sql - Q3a[m
+[32m+[m[32mSELECT student_id, class_section_id[m
+[32m+[m[32mFROM enrollments[m
+[32m+[m[32mWHERE student_id = '22000001'[m
+[32m+[m[32mORDER BY class_section_id;[m
+[32m+[m
+[32m+[m[32m--SQL | 03_queries.sql - Q3[m
+[32m+[m[32mSELECT s.name AS student_name,[m
+[32m+[m[32mcs.id AS class_id,[m
+[32m+[m[32mc.code AS course_code[m
+[32m+[m[32mFROM enrollments AS e[m
+[32m+[m[32mJOIN students AS s ON s.id = e.student_id[m
+[32m+[m[32mJOIN class_sections AS cs ON cs.id = e.class_section_id[m
+[32m+[m[32mJOIN courses AS c ON c.code = cs.course_code[m
+[32m+[m[32mWHERE s.id = '22000001'[m
+[32m+[m[32mORDER BY cs.id;[m
+[32m+[m
+[32m+[m[32m--SQL | 03_queries.sql - Q4[m
+[32m+[m[32mSELECT cs.id AS class_id,[m
+[32m+[m[32mcs.course_code,[m
+[32m+[m[32mcs.capacity,[m
+[32m+[m[32mCOUNT(e.student_id) AS enrolled,[m
+[32m+[m[32mcs.capacity - COUNT(e.student_id) AS remaining[m
+[32m+[m[32mFROM class_sections AS cs[m
+[32m+[m[32mLEFT JOIN enrollments AS e ON e.class_section_id = cs.id[m
+[32m+[m[32mGROUP BY cs.id, cs.course_code, cs.capacity[m
+[32m+[m[32mORDER BY cs.id;[m
+[32m+[m
+[32m+[m[32m--SQL | 03_queries.sql - Q5[m
+[32m+[m[32mSELECT s.id, s.name[m
+[32m+[m[32mFROM students AS s[m
+[32m+[m[32mWHERE NOT EXISTS ([m
+[32m+[m[32mSELECT 1[m
+[32m+[m[32mFROM enrollments AS e[m
+[32m+[m[32mWHERE e.student_id = s.id[m
+[32m+[m[32m)[m
+[32m+[m[32mORDER BY s.id;[m
+[32m+[m
+[32m+[m[32m--SQL | 03_queries.sql - Q6[m
+[32m+[m[32mWITH section_counts AS ([m
+[32m+[m[32mSELECT cs.id AS class_id,[m
+[32m+[m[32mcs.capacity,[m
+[32m+[m[32mCOUNT(e.student_id) AS enrolled[m
+[32m+[m[32mFROM class_sections AS cs[m
+[32m+[m[32mLEFT JOIN enrollments AS e ON e.class_section_id = cs.id[m
+[32m+[m[32mGROUP BY cs.id, cs.capacity[m
+[32m+[m[32m)[m
+[32m+[m[32mSELECT class_id, capacity, enrolled,[m
+[32m+[m[32mcapacity - enrolled AS remaining[m
+[32m+[m[32mFROM section_counts[m
+[32m+[m[32mWHERE enrolled < capacity[m
+[32m+[m[32mORDER BY class_id;[m
+[32m+[m
+[32m+[m[32m--SQL | 03_queries.sql - Q7[m
+[32m+[m[32mWITH course_totals AS ([m
+[32m+[m[32mSELECT c.code, COUNT(e.student_id) AS total[m
+[32m+[m[32mFROM courses AS c[m
+[32m+[m[32mLEFT JOIN class_sections AS cs ON cs.course_code = c.code[m
+[32m+[m[32mLEFT JOIN enrollments AS e ON e.class_section_id = cs.id[m
+[32m+[m[32mGROUP BY c.code[m
+[32m+[m[32m)[m
+[32m+[m[32mSELECT code, total,[m
+[32m+[m[32mDENSE_RANK() OVER (ORDER BY total DESC) AS demand_rank[m
+[32m+[m[32mFROM course_totals[m
+[32m+[m[32mORDER BY total DESC, code;[m
+\ No newline at end of file[m
+[1mdiff --git a/database/04_views.sql b/database/04_views.sql[m
+[1mnew file mode 100644[m
+[1mindex 0000000..dcbd102[m
+[1m--- /dev/null[m
+[1m+++ b/database/04_views.sql[m
+[36m@@ -0,0 +1,21 @@[m
+[32m+[m[32m--SQL | 04_views.sql - tao view[m
+[32m+[m[32mCREATE VIEW v_section_summary AS[m
+[32m+[m[32mSELECT cs.id AS class_id,[m
+[32m+[m[32mcs.course_code,[m
+[32m+[m[32mcs.capacity,[m
+[32m+[m[32mCOUNT(e.student_id) AS enrolled,[m
+[32m+[m[32mcs.capacity - COUNT(e.student_id) AS remaining[m
+[32m+[m[32mFROM class_sections AS cs[m
+[32m+[m[32mLEFT JOIN enrollments AS e ON e.class_section_id = cs.id[m
+[32m+[m[32mGROUP BY cs.id, cs.course_code, cs.capacity;[m
+[32m+[m
+[32m+[m[32m--SQL | 04_views.sql - xem tat ca cac lop[m
+[32m+[m[32mSELECT class_id, course_code, capacity, enrolled, remaining[m
+[32m+[m[32mFROM v_section_summary[m
+[32m+[m[32mORDER BY class_id;[m
+[32m+[m
+[32m+[m[32m--SQL | 04_views.sql - loc tu view[m
+[32m+[m[32mSELECT class_id, remaining[m
+[32m+[m[32mFROM v_section_summary[m
+[32m+[m[32mWHERE remaining > 0[m
+[32m+[m[32mORDER BY class_id;[m
+\ No newline at end of file[m
+[1mdiff --git a/database/05_constraint_checks.sql b/database/05_constraint_checks.sql[m
+[1mnew file mode 100644[m
+[1mindex 0000000..bac5eb4[m
+[1m--- /dev/null[m
+[1m+++ b/database/05_constraint_checks.sql[m
+[36m@@ -0,0 +1,31 @@[m
+[32m+[m[32m--SQL | 05_constraint_checks.sql - loi co y[m
+[32m+[m[32mINSERT INTO enrollments (student_id, class_section_id)[m
+[32m+[m[32mVALUES ('22000001', 'WEB-01');[m
+[32m+[m
+[32m+[m[32m--SQL | 05_constraint_checks.sql - loi co y[m
+[32m+[m[32mINSERT INTO enrollments (student_id, class_section_id)[m
+[32m+[m[32mVALUES ('22999999', 'WEB-01');[m
+[32m+[m
+[32m+[m[32m--SQL | 05_constraint_checks.sql - loi co y[m
+[32m+[m[32mUPDATE class_sections[m
+[32m+[m[32mSET capacity = 0[m
+[32m+[m[32mWHERE id = 'WEB-01';[m
+[32m+[m
+[32m+[m[32m--SQL | 05_constraint_checks.sql - loi co y[m
+[32m+[m[32mUPDATE courses[m
+[32m+[m[32mSET credits = NULL[m
+[32m+[m[32mWHERE code = 'INT2204';[m
+[32m+[m
+[32m+[m[32m--SQL | 05_constraint_checks.sql - loi co y[m
+[32m+[m[32mUPDATE students[m
+[32m+[m[32mSET email = 'anh@example.com'[m
+[32m+[m[32mWHERE id = '22000002';[m
+[32m+[m
+[32m+[m[32m--SQL | 05_constraint_checks.sql - loi co y[m
+[32m+[m[32mUPDATE students[m
+[32m+[m[32mSET name = ' '[m
+[32m+[m[32mWHERE id = '22000004';[m
+[32m+[m
+[32m+[m[32m--SQL | Query Tool - chay sau cac vi du loi[m
+[32m+[m[32mSELECT COUNT(*) AS total_enrollments[m
+[32m+[m[32mFROM enrollments;[m
+\ No newline at end of file[m
+[1mdiff --git a/database/06_view_demo.sql b/database/06_view_demo.sql[m
+[1mnew file mode 100644[m
+[1mindex 0000000..2980912[m
+[1m--- /dev/null[m
+[1m+++ b/database/06_view_demo.sql[m
+[36m@@ -0,0 +1,15 @@[m
+[32m+[m[32m--SQL | 06_view_demo.sql - buoc 1[m
+[32m+[m[32mBEGIN;[m
+[32m+[m[32m--SQL | 06_view_demo.sql - buoc 2[m
+[32m+[m[32mINSERT INTO enrollments (student_id, class_section_id)[m
+[32m+[m[32mVALUES ('22000004', 'WEB-01');[m
+[32m+[m[32m--SQL | 06_view_demo.sql - buoc 3[m
+[32m+[m[32mSELECT class_id, capacity, enrolled, remaining[m
+[32m+[m[32mFROM v_section_summary[m
+[32m+[m[32mWHERE class_id = 'WEB-01';[m
+[32m+[m[32m--SQL | 06_view_demo.sql - buoc 4[m
+[32m+[m[32mROLLBACK;[m
+[32m+[m[32m--SQL | 06_view_demo.sql - buoc 5[m
+[32m+[m[32mSELECT class_id, capacity, enrolled, remaining[m
+[32m+[m[32mFROM v_section_summary[m
+[32m+[m[32mWHERE class_id = 'WEB-01';[m
+\ No newline at end of file[m
+[1mdiff --git a/database/07_ai_query.sql b/database/07_ai_query.sql[m
+[1mnew file mode 100644[m
+[1mindex 0000000..99d2b3b[m
+[1m--- /dev/null[m
+[1m+++ b/database/07_ai_query.sql[m
+[36m@@ -0,0 +1,13 @@[m
+[32m+[m[32m--SQL | 07_ai_query.sql - vi du sai de doi chieu[m
+[32m+[m[32mSELECT cs.id, COUNT(*) AS enrolled[m
+[32m+[m[32mFROM class_sections AS cs[m
+[32m+[m[32mLEFT JOIN enrollments AS e ON e.class_section_id = cs.id[m
+[32m+[m[32mWHERE cs.id = 'WEB-02'[m
+[32m+[m[32mGROUP BY cs.id;[m
+[32m+[m
+[32m+[m[32m--SQL | 07_ai_query.sql - truy van da sua[m
+[32m+[m[32mSELECT cs.id, COUNT(e.student_id) AS enrolled[m
+[32m+[m[32mFROM class_sections AS cs[m
+[32m+[m[32mLEFT JOIN enrollments AS e ON e.class_section_id = cs.id[m
+[32m+[m[32mWHERE cs.id = 'WEB-02'[m
+[32m+[m[32mGROUP BY cs.id;[m
+\ No newline at end of file[m
+[1mdiff --git a/docs/week02_notes.md b/docs/week02_notes.md[m
+[1mnew file mode 100644[m
+[1mindex 0000000..4548fbb[m
+[1m--- /dev/null[m
+[1m+++ b/docs/week02_notes.md[m
+[36m@@ -0,0 +1,9 @@[m
+[32m+[m[32mMARKDOWN | docs/week02_notes.md[m
+[32m+[m[32m# CourseHub - Buoi 2[m
+[32m+[m[32mCo so du lieu: coursehub (PostgreSQL).[m
+[32m+[m[32mThu tu khoi tao: 01_schema.sql -> 02_seed.sql -> 04_views.sql.[m
+[32m+[m[32m03_queries.sql: chay tung truy van de xem ket qua.[m
+[32m+[m[32m05_constraint_checks.sql: chay tung lenh, loi la du kien.[m
+[32m+[m[32m06_view_demo.sql: BEGIN -> INSERT -> SELECT -> ROLLBACK -> SELECT.[m
+[32m+[m[32mDu lieu chuan: 4 sinh vien, 3 hoc phan, 4 lop, 5 dang ky.[m
+[32m+[m[32mWEB-01: 2 dang ky, con 1 cho. WEB-02: 0 dang ky, con 2 cho.[m
+\ No newline at end of file[m
